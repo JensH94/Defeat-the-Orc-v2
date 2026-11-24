@@ -47,12 +47,25 @@ def roll_range(value_range):
     return random.uniform(low, high)
 
 
+# def calculate_damage(damage, outgoing_mod=0, incoming_mod=0, is_crit=False):
+#     damage = damage * (1 + outgoing_mod / 100)
+#     if is_crit:
+#         damage = damage * CRIT_HIT_FACTOR
+#     damage = damage * (1 + incoming_mod / 100)
+#     return round(damage)
+
+
 def calculate_damage(damage, outgoing_mod=0, incoming_mod=0, is_crit=False):
+    base = damage  # DBG
     damage = damage * (1 + outgoing_mod / 100)
     if is_crit:
         damage = damage * CRIT_HIT_FACTOR
     damage = damage * (1 + incoming_mod / 100)
-    return round(damage)
+    result = round(damage)
+    print(
+        f"[DBG] base={base} out={outgoing_mod}% in={incoming_mod}% crit={is_crit} -> {result}"
+    )  # DBG
+    return result
 
 
 def apply_reduction(damage, target, damage_type):
@@ -87,6 +100,17 @@ class Fight:
     def health_check(self, entity_group):
         return any(entity.is_alive() for entity in entity_group)
 
+    def announce_fight(self):
+        palyer_names = ",".join(entity.name for entity in self.player_group)
+        enemy_names = ",".join(entity.name for entity in self.enemy_group)
+        slow_print(f"Fight between {palyer_names} and {enemy_names} !")
+
+    def announce_action(self, entity, turn):
+        if turn.action == Action.ATTACK:
+            slow_print(f"{entity.name} attacks {turn.target.name}")
+        else:
+            slow_print(f"{entity.name} uses {turn.ability.name} on {turn.target.name}")
+
     def announce_death(self, entity):
         slow_print(f"{entity.name} died")
 
@@ -95,6 +119,11 @@ class Fight:
 
     def roll_crit(self, entity):
         return roll_chance(entity.current_crit_chance)
+
+    def handle_death(self, entity):
+        self.announce_death(entity)
+        entity.death_reported = True
+        entity.entity_effects.clear()
 
     def choose_action(self, entity) -> Action:
 
@@ -242,10 +271,24 @@ class Fight:
                 else:
                     return TurnChoice(action, ability, target)
 
-    def enemy_turn(self, entity):
-        action = Action.ATTACK
-        ability = None
-        target = self.enemy_choice(self.player_group)
+    def enemy_turn(self, entity) -> TurnChoice:
+        candidates = [(Action.ATTACK, None)]
+        if entity.entity_skills:
+            for skill in entity.entity_skills:
+                candidates.append((Action.SKILLS, skill))
+
+        if entity.entity_spells:
+            for spell in entity.entity_spells:
+                candidates.append((Action.SPELLS, spell))
+
+        action, ability = random.choice(candidates)
+
+        if action == Action.ATTACK:
+            target_type = "hostile"
+        else:
+            target_type = ability.target_type
+
+        target = self.enemy_choice(self.resolve_target_group(entity, target_type))
         return TurnChoice(action, ability, target)
 
     def dmg_calculation(self, min_damage, max_damage) -> int:
@@ -267,11 +310,6 @@ class Fight:
         bonus = ability.scaling_bonus(entity)
         return base + bonus
 
-    def announce_fight(self):
-        palyer_names = ",".join(entity.name for entity in self.player_group)
-        enemy_names = ",".join(entity.name for entity in self.enemy_group)
-        slow_print(f"Fight between {palyer_names} and {enemy_names} !")
-
     def tick_phase(self):
         for entity in self.turn_order:
             if entity.is_alive():
@@ -281,8 +319,7 @@ class Fight:
                     )
                 entity.resource_generation(int(entity.max_resource * RAGE_TICK_FACTOR))
             if not entity.is_alive() and not entity.death_reported:
-                self.announce_death(entity)
-                entity.death_reported = True
+                self.handle_death(entity)
 
     def reset_player_rage(self):
         for player in self.player_group:
@@ -329,6 +366,9 @@ class Fight:
                     )
                 if turn.action in (Action.SKILLS, Action.SPELLS):
                     entity.resource_spending(turn.ability.resource_cost)
+
+                self.announce_action(entity, turn)
+
                 if not self.roll_hit(entity):
                     slow_print(f"{entity.name} misses {turn.target.name}")
                     continue
@@ -368,8 +408,7 @@ class Fight:
                                 )
 
                 if not turn.target.is_alive() and not turn.target.death_reported:
-                    self.announce_death(turn.target)
-                    turn.target.death_reported = True
+                    self.handle_death(turn.target)
 
                 if not (
                     self.health_check(self.player_group)

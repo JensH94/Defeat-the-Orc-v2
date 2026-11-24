@@ -154,11 +154,13 @@ INSERT INTO effects (effect_id, name, min_value, max_value, duration, effect_typ
 (1, 'Fire', 2, 4, 3, 'tick', 'health'),
 (2, 'Bleed', 1, 5, 4, 'tick', 'health'),
 (3, 'Enraged', 20, 20, 2, 'stat_modifier', 'outgoing_damage' ),
-(4, 'Magic Armor', -20, -20, 3, 'stat_modifier', 'incoming_damage');
+(4, 'Magic Armor', -20, -20, 3, 'stat_modifier', 'incoming_damage'),
+(5, 'Corrosive', 20, 20, 3, 'stat_modifier', 'incoming_damage'),
+(6, 'Illness', 2, 5, 3, 'tick', 'health');
 
 INSERT INTO enemies (enemy_id, name, base_health, base_mana, base_initiative, armor, magic_resistance) VALUES
-(1, 'Rat', 15, 0, 12, 5, 5),
-(2, 'Slime', 15, 0, 10, 10, 3);
+(1, 'Rat', 15, 0, 12, 10, 10),
+(2, 'Slime', 15, 0, 10, 22, 5);
 
 INSERT INTO items (item_id, name, min_damage, max_damage, min_heal, max_heal) VALUES
 (1, 'Small Bomb', 2, 6, 0, 0),
@@ -184,7 +186,9 @@ INSERT INTO class_spells (class_id, spell_id) VALUES
 
 INSERT INTO skill_effects (skill_id, effect_id, effect_chance) VALUES
 (1, 2, 100),
-(2, 3, 100);
+(2, 3, 100),
+(3, 5, 20),
+(4, 6, 15);
 
 INSERT INTO spell_effects (spell_id, effect_id, effect_chance) VALUES
 (1, 1, 30),
