@@ -1,6 +1,7 @@
 from __future__ import annotations
-import sqlite3
+
 import os
+import sqlite3
 
 if os.path.exists("defeat_the_orc.db"):
     os.remove("defeat_the_orc.db")

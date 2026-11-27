@@ -1,10 +1,12 @@
 from __future__ import annotations
+
 import random
-from classes import Entity, Skill, Spell
-from print_style import slow_print, slow_input
-from enum import Enum
 from dataclasses import dataclass
+from enum import Enum
+
+from classes import Entity, Skill, Spell
 from display import show_status
+from print_style import slow_input, slow_print
 
 RAGE_HIT_FACTOR = 0.2
 RAGE_TICK_FACTOR = 0.1
@@ -47,25 +49,12 @@ def roll_range(value_range):
     return random.uniform(low, high)
 
 
-# def calculate_damage(damage, outgoing_mod=0, incoming_mod=0, is_crit=False):
-#     damage = damage * (1 + outgoing_mod / 100)
-#     if is_crit:
-#         damage = damage * CRIT_HIT_FACTOR
-#     damage = damage * (1 + incoming_mod / 100)
-#     return round(damage)
-
-
 def calculate_damage(damage, outgoing_mod=0, incoming_mod=0, is_crit=False):
-    base = damage  # DBG
     damage = damage * (1 + outgoing_mod / 100)
     if is_crit:
         damage = damage * CRIT_HIT_FACTOR
     damage = damage * (1 + incoming_mod / 100)
-    result = round(damage)
-    print(
-        f"[DBG] base={base} out={outgoing_mod}% in={incoming_mod}% crit={is_crit} -> {result}"
-    )  # DBG
-    return result
+    return round(damage)
 
 
 def apply_reduction(damage, target, damage_type):

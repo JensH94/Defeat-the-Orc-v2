@@ -1,10 +1,12 @@
 from __future__ import annotations
-from classes import Entity, Weapon, Skill, Spell
+
 import random
-from print_style import slow_print, slow_input
+
+from classes import Entity, Skill, Spell, Weapon
 from database import (
     get_data,
 )
+from print_style import slow_input, slow_print
 
 
 def build_lookup(rows, key):
@@ -84,12 +86,12 @@ def build_spells(spells_data, registry):
     effects_by_id = registry["effects_by_id"]
     spell_effects_map = registry["spell_effects_map"]
     spells = []
-    for zeile in spells_data:
-        spell = Spell(zeile)
+    for spell_row in spells_data:
+        spell = Spell(spell_row)
         junction_rows = spell_effects_map.get(spell.spell_id, [])
         spell.effect_data = [
-            {**effects_by_id[row["effect_id"]], "effect_chance": row["effect_chance"]}
-            for row in junction_rows
+            {**effects_by_id[link["effect_id"]], "effect_chance": link["effect_chance"]}
+            for link in junction_rows
         ]
         spells.append(spell)
     return spells

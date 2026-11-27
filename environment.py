@@ -1,9 +1,11 @@
 from __future__ import annotations
-from print_style import slow_print, slow_input
-from fight import Fight, FightResult, roll_chance
-from loader import random_enemy_select, build_enemies
+
 from enum import Enum
+
 from display import show_status
+from fight import Fight, FightResult, roll_chance
+from loader import build_enemies, random_enemy_select
+from print_style import slow_input, slow_print
 
 ENCOUNTER_CHANCE = 30
 MENU_OPTIONS = ["Move on", "Look around", "Wait", "Status", "Rest"]
