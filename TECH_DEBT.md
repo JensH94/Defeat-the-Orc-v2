@@ -14,10 +14,7 @@ Tech-Debt:
 - choose*player_class + random_enemy*\* raus aus Loader (SoC) → Menü-/Spawn-Modul
 - build_list(cls, rows) generisch für build_items/weapons/armor (erst beim 3. Fall)
 - items/weapons/armor geladen aber ungenutzt → ggf. bis M3 aufschieben
-- get_skills/get_spells_for_classes (+ get_effects_for_skills/\_spells) fast identisch → erst beim 3. Fall zusammenlegen
 - entity_id vom Loader gesetzt statt im Konstruktor
-- build_enemies braucht entity_id = zeile["enemy_id"], sobald Enemies Fähigkeiten bekommen
-- N+1-Queries im Loader → eher Architektur-Notiz ins README
 
 ## fight.py / environment.py
 

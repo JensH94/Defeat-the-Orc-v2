@@ -79,7 +79,12 @@ class Fight:
         self.initiative_list()
 
     def __repr__(self) -> str:
-        return f"\n| Player Group : {self.player_group} \n| Enemy Group : {self.enemy_group} \n| Turn Order : {self.turn_order} \n| Rounds : {self.rounds}"
+        return (
+            f"\n| Player Group : {self.player_group} \n"
+            f"| Enemy Group : {self.enemy_group} \n"
+            f"| Turn Order : {self.turn_order} \n"
+            f"| Rounds : {self.rounds}"
+        )
 
     def initiative_list(self) -> None:
         init_list = self.player_group + self.enemy_group
@@ -157,7 +162,8 @@ class Fight:
                 target_number = int(slow_input("Choose a Target\n"))
             except ValueError:
                 slow_print(
-                    f"Not a number, please choose a number between 1 and {len(target_group)}"
+                    f"Not a number, please choose a number between 1 and"
+                    f" {len(target_group)}"
                 )
                 continue
             if target_number == 0:
@@ -167,7 +173,8 @@ class Fight:
                 return target
             else:
                 slow_print(
-                    f"Wrong number, please choose a number between 1 and {len(target_group)}"
+                    f"Wrong number, please choose a number between 1 and"
+                    f" {len(target_group)}"
                 )
 
     def resolve_target_group(self, entity, target_type):
@@ -304,7 +311,8 @@ class Fight:
             if entity.is_alive():
                 for effects_name, tick_damage in entity.tick_effects():
                     slow_print(
-                        f"\n{entity.name} takes {tick_damage} damage from {effects_name}"
+                        f"\n{entity.name} takes {tick_damage} damage from"
+                        f" {effects_name}"
                     )
                 entity.resource_generation(int(entity.max_resource * RAGE_TICK_FACTOR))
             if not entity.is_alive() and not entity.death_reported:
@@ -393,7 +401,8 @@ class Fight:
                             else:
                                 turn.target.entity_effects.append(effect)
                                 slow_print(
-                                    f"{turn.target.name} is now affected by {effect.name}"
+                                    f"{turn.target.name} is now affected by"
+                                    f" {effect.name}"
                                 )
 
                 if not turn.target.is_alive() and not turn.target.death_reported:

@@ -67,34 +67,41 @@ def build_enemies(enemies_data, registry):
     return enemies
 
 
-def build_skills(skills_data, registry):
+def build_skills(skills_data: list[dict], registry: dict[str, dict]) -> list[Skill]:
     effects_by_id = registry["effects_by_id"]
     skill_effects_map = registry["skill_effects_map"]
     skills = []
     for zeile in skills_data:
         skill = Skill(zeile)
-        junction_rows = skill_effects_map.get(skill.skill_id, [])
-        skill.effect_data = [
-            {**effects_by_id[row["effect_id"]], "effect_chance": row["effect_chance"]}
-            for row in junction_rows
-        ]
+        skill.effect_data = resolve_effect_data(
+            skill.skill_id, skill_effects_map, effects_by_id
+        )
         skills.append(skill)
     return skills
 
 
-def build_spells(spells_data, registry):
+def build_spells(spells_data: list[dict], registry: dict[str, dict]) -> list[Skill]:
     effects_by_id = registry["effects_by_id"]
     spell_effects_map = registry["spell_effects_map"]
     spells = []
     for spell_row in spells_data:
         spell = Spell(spell_row)
-        junction_rows = spell_effects_map.get(spell.spell_id, [])
-        spell.effect_data = [
-            {**effects_by_id[link["effect_id"]], "effect_chance": link["effect_chance"]}
-            for link in junction_rows
-        ]
+        spell.effect_data = resolve_effect_data(
+            spell.spell_id, spell_effects_map, effects_by_id
+        )
         spells.append(spell)
     return spells
+
+
+def resolve_effect_data(
+    ability_id: int, effects_map: dict[int, list[dict]], effects_by_id: dict[int, dict]
+) -> list[dict]:
+    """Gibt die Effekte einer Ability, gemerged mit der Effect-chance zurück"""
+    junction_rows = effects_map.get(ability_id, [])
+    return [
+        {**effects_by_id[row["effect_id"]], "effect_chance": row["effect_chance"]}
+        for row in junction_rows
+    ]
 
 
 def random_enemy_count():
@@ -115,14 +122,16 @@ def choose_player_class(character_classes):
             class_number = int(slow_input("\nWhich Class do you choose?\n"))
         except ValueError:
             slow_print(
-                f"Wrong number, please choose a number between 1 and {len(character_classes)}\n"
+                f"Wrong number, please choose a number between 1 and"
+                f" {len(character_classes)}\n"
             )
             continue
         if 1 <= class_number <= len(character_classes):
             return [character_classes[class_number - 1]]
         else:
             slow_print(
-                f"Wrong number, please choose a number between 1 and {len(character_classes)}\n"
+                f"Wrong number, please choose a number between 1 and"
+                f" {len(character_classes)}\n"
             )
 
 
