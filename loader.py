@@ -8,19 +8,23 @@ from database import (
 )
 from print_style import slow_input, slow_print
 
+Lookup = dict[int, dict]
+Mapping = dict[int, list[dict]]
+Registry = dict[str, Lookup | Mapping]
 
-def build_lookup(rows, key):
+
+def build_lookup(rows, key) -> Lookup:
     return {row[key]: row for row in rows}
 
 
-def build_mapping(rows, key_col):
+def build_mapping(rows, key_col) -> Mapping:
     mapping = {}
     for row in rows:
         mapping.setdefault(row[key_col], []).append(row)
     return mapping
 
 
-def build_classes(classes_data, registry):
+def build_classes(classes_data: list[dict], registry: Registry) -> list[Entity]:
     weapons_by_id = registry["weapons_by_id"]
     class_skills_map = registry["class_skills_map"]
     class_spells_map = registry["class_spells_map"]
@@ -49,7 +53,7 @@ def build_classes(classes_data, registry):
     return character_classes
 
 
-def build_enemies(enemies_data, registry):
+def build_enemies(enemies_data: list[dict], registry: Registry) -> list[Entity]:
     enemy_skills_map = registry["enemy_skills_map"]
     skills_by_id = registry["skills_by_id"]
     enemies = []
@@ -67,7 +71,7 @@ def build_enemies(enemies_data, registry):
     return enemies
 
 
-def build_skills(skills_data: list[dict], registry: dict[str, dict]) -> list[Skill]:
+def build_skills(skills_data: list[dict], registry: Registry) -> list[Skill]:
     effects_by_id = registry["effects_by_id"]
     skill_effects_map = registry["skill_effects_map"]
     skills = []
@@ -80,7 +84,7 @@ def build_skills(skills_data: list[dict], registry: dict[str, dict]) -> list[Ski
     return skills
 
 
-def build_spells(spells_data: list[dict], registry: dict[str, dict]) -> list[Skill]:
+def build_spells(spells_data: list[dict], registry: Registry) -> list[Spell]:
     effects_by_id = registry["effects_by_id"]
     spell_effects_map = registry["spell_effects_map"]
     spells = []
@@ -94,7 +98,7 @@ def build_spells(spells_data: list[dict], registry: dict[str, dict]) -> list[Ski
 
 
 def resolve_effect_data(
-    ability_id: int, effects_map: dict[int, list[dict]], effects_by_id: dict[int, dict]
+    ability_id: int, effects_map: Mapping, effects_by_id: Lookup
 ) -> list[dict]:
     """Gibt die Effekte einer Ability, gemerged mit der Effect-chance zurück"""
     junction_rows = effects_map.get(ability_id, [])
@@ -104,16 +108,16 @@ def resolve_effect_data(
     ]
 
 
-def random_enemy_count():
+def random_enemy_count() -> int:
     return random.randint(1, 3)
 
 
-def random_enemy_select(enemies_data):
+def random_enemy_select(enemies_data: list[dict]) -> list[dict]:
     enemy_select_list = random.choices(enemies_data, k=random_enemy_count())
     return enemy_select_list
 
 
-def choose_player_class(character_classes):
+def choose_player_class(character_classes: list[Entity]) -> list[Entity]:
     while True:
         slow_print("\nChoose a Class:\n")
         for index, entity in enumerate(character_classes, start=1):
@@ -135,23 +139,33 @@ def choose_player_class(character_classes):
             )
 
 
-def load_all(connection):
+def load_all(connection) -> dict:
 
     classes_data = get_data(connection, "classes")
     enemies_data = get_data(connection, "enemies")
 
-    skills_by_id = build_lookup(get_data(connection, "skills"), "skill_id")
-    spells_by_id = build_lookup(get_data(connection, "spells"), "spell_id")
-    effects_by_id = build_lookup(get_data(connection, "effects"), "effect_id")
-    weapons_by_id = build_lookup(get_data(connection, "weapons"), "weapon_id")
+    skills_by_id: Lookup = build_lookup(get_data(connection, "skills"), "skill_id")
+    spells_by_id: Lookup = build_lookup(get_data(connection, "spells"), "spell_id")
+    effects_by_id: Lookup = build_lookup(get_data(connection, "effects"), "effect_id")
+    weapons_by_id: Lookup = build_lookup(get_data(connection, "weapons"), "weapon_id")
 
-    enemy_skills_map = build_mapping(get_data(connection, "enemy_skills"), "enemy_id")
-    class_skills_map = build_mapping(get_data(connection, "class_skills"), "class_id")
-    class_spells_map = build_mapping(get_data(connection, "class_spells"), "class_id")
-    skill_effects_map = build_mapping(get_data(connection, "skill_effects"), "skill_id")
-    spell_effects_map = build_mapping(get_data(connection, "spell_effects"), "spell_id")
+    enemy_skills_map: Mapping = build_mapping(
+        get_data(connection, "enemy_skills"), "enemy_id"
+    )
+    class_skills_map: Mapping = build_mapping(
+        get_data(connection, "class_skills"), "class_id"
+    )
+    class_spells_map: Mapping = build_mapping(
+        get_data(connection, "class_spells"), "class_id"
+    )
+    skill_effects_map: Mapping = build_mapping(
+        get_data(connection, "skill_effects"), "skill_id"
+    )
+    spell_effects_map: Mapping = build_mapping(
+        get_data(connection, "spell_effects"), "spell_id"
+    )
 
-    registry = {
+    registry: Registry = {
         "skills_by_id": skills_by_id,
         "spells_by_id": spells_by_id,
         "effects_by_id": effects_by_id,
@@ -163,9 +177,9 @@ def load_all(connection):
         "spell_effects_map": spell_effects_map,
     }
 
-    character_classes = build_classes(classes_data, registry)
+    character_classes: list[Entity] = build_classes(classes_data, registry)
 
-    data_all = {
+    data_all: dict = {
         "classes": character_classes,
         "enemies_data": enemies_data,
         "registry": registry,
