@@ -31,23 +31,23 @@ def build_classes(classes_data: list[dict], registry: Registry) -> list[Entity]:
     skills_by_id = registry["skills_by_id"]
     spells_by_id = registry["spells_by_id"]
     character_classes = []
-    for zeile in classes_data:
-        entity = Entity(zeile)
+    for class_row in classes_data:
+        entity = Entity(class_row)
         entity.base_stats = {
-            "strength": zeile["strength"],
-            "intelligence": zeile["intelligence"],
-            "armor": zeile["armor"],
-            "magic_resistance": zeile["magic_resistance"],
+            "strength": class_row["strength"],
+            "intelligence": class_row["intelligence"],
+            "armor": class_row["armor"],
+            "magic_resistance": class_row["magic_resistance"],
         }
-        entity.entity_id = zeile["class_id"]
-        weapon_id = zeile["default_weapon_id"]
+        entity.entity_id = class_row["class_id"]
+        weapon_id = class_row["default_weapon_id"]
         weapon_data = weapons_by_id[weapon_id]
         entity.weapon = Weapon(weapon_data)
         skill_rows = class_skills_map.get(entity.entity_id, [])
         skills_data = [skills_by_id[row["skill_id"]] for row in skill_rows]
         entity.entity_skills = build_skills(skills_data, registry)
-        spells_rows = class_spells_map.get(entity.entity_id, [])
-        spells_data = [spells_by_id[row["spell_id"]] for row in spells_rows]
+        spell_rows = class_spells_map.get(entity.entity_id, [])
+        spells_data = [spells_by_id[row["spell_id"]] for row in spell_rows]
         entity.entity_spells = build_spells(spells_data, registry)
         character_classes.append(entity)
     return character_classes
@@ -57,15 +57,15 @@ def build_enemies(enemies_data: list[dict], registry: Registry) -> list[Entity]:
     enemy_skills_map = registry["enemy_skills_map"]
     skills_by_id = registry["skills_by_id"]
     enemies = []
-    for zeile in enemies_data:
-        entity = Entity(zeile)
-        entity.entity_id = zeile["enemy_id"]
+    for enemy_row in enemies_data:
+        entity = Entity(enemy_row)
+        entity.entity_id = enemy_row["enemy_id"]
         junction_rows = enemy_skills_map.get(entity.entity_id, [])
         skills_data = [skills_by_id[row["skill_id"]] for row in junction_rows]
         entity.entity_skills = build_skills(skills_data, registry)
         entity.base_stats = {
-            "armor": zeile["armor"],
-            "magic_resistance": zeile["magic_resistance"],
+            "armor": enemy_row["armor"],
+            "magic_resistance": enemy_row["magic_resistance"],
         }
         enemies.append(entity)
     return enemies
@@ -75,8 +75,8 @@ def build_skills(skills_data: list[dict], registry: Registry) -> list[Skill]:
     effects_by_id = registry["effects_by_id"]
     skill_effects_map = registry["skill_effects_map"]
     skills = []
-    for zeile in skills_data:
-        skill = Skill(zeile)
+    for skill_row in skills_data:
+        skill = Skill(skill_row)
         skill.effect_data = resolve_effect_data(
             skill.skill_id, skill_effects_map, effects_by_id
         )

@@ -3,7 +3,7 @@ from __future__ import annotations
 import sqlite3
 
 
-def verbinden():
+def connect():
     connection = sqlite3.connect("defeat_the_orc.db")
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
@@ -17,8 +17,8 @@ def fetch_all(connection, query, params=None):
     return [dict(row) for row in cursor.fetchall()]
 
 
-def get_data(connection, tabelle):
-    query = f"SELECT * FROM {tabelle}"
+def get_data(connection, table):
+    query = f"SELECT * FROM {table}"
     return fetch_all(connection, query)
 
 

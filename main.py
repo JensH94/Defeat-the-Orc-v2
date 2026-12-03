@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from database import disconnect, verbinden
+from database import disconnect, connect
 from environment import Environment, ExploreResult
 from loader import choose_player_class, load_all
 from print_style import slow_print
 from room_data import forest
 
-connection = verbinden()
+connection = connect()
 
 every_data = load_all(connection)
 
