@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+from typing import TypedDict
 
 from classes import Entity, Skill, Spell, Weapon
 from database import (
@@ -10,7 +11,19 @@ from print_style import slow_input, slow_print
 
 Lookup = dict[int, dict]
 Mapping = dict[int, list[dict]]
-Registry = dict[str, Lookup | Mapping]
+
+
+class Registry(TypedDict):
+    skills_by_id: Lookup
+    spells_by_id: Lookup
+    effects_by_id: Lookup
+    weapons_by_id: Lookup
+
+    enemy_skills_map: Mapping
+    class_skills_map: Mapping
+    class_spells_map: Mapping
+    skill_effects_map: Mapping
+    spell_effects_map: Mapping
 
 
 def build_lookup(rows, key) -> Lookup:

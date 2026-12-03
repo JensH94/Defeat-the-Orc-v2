@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from enum import Enum
 
+from classes import Entity
 from display import show_status
 from fight import Fight, FightResult, roll_chance
-from loader import build_enemies, random_enemy_select
+from loader import Registry, build_enemies, random_enemy_select
 from print_style import slow_input, slow_print
 
 ENCOUNTER_CHANCE = 30
@@ -19,26 +20,32 @@ class ExploreResult(Enum):
 
 
 class Environment:
-    def __init__(self, rooms, player_group, enemies_data, registry):
+    def __init__(
+        self,
+        rooms: dict,
+        player_group: list[Entity],
+        enemies_data: list[dict],
+        registry: Registry,
+    ) -> None:
         self.rooms: dict = rooms
         self.player_group: list = player_group
         self.enemies_data: list = enemies_data
         self.current_room: str = "room_1"
         self.encounter_rooms: set = set()
-        self.registry = registry
+        self.registry: Registry = registry
         self.roll_encounter_rooms()
 
-    def room_description(self):
+    def room_description(self) -> None:
         room = self.rooms[self.current_room]
         slow_print(f"{room['description']}")
 
-    def room_directions(self):
+    def room_directions(self) -> None:
         room = self.rooms[self.current_room]
         for index, direction in enumerate(room["exit"], start=1):
             slow_print(f"{index} - {direction}")
         slow_print("0 - Cancel")
 
-    def room_movement(self):
+    def room_movement(self) -> FightResult | ExploreResult | None:
         while True:
             room = self.rooms[self.current_room]
             self.room_directions()
@@ -71,14 +78,14 @@ class Environment:
         slow_print("Some time has passed")
         return None
 
-    def look(self):
+    def look(self) -> None:
         room = self.rooms[self.current_room]
         slow_print(f"You are investigating the {room['name']}")
         slow_print(room["details"])
         directions = ", ".join(room["exit"])
         slow_print(f"Paths lead: {directions}")
 
-    def rest(self):
+    def rest(self) -> None:
         for player in self.player_group:
             player.current_health = min(
                 player.base_health,
@@ -92,7 +99,7 @@ class Environment:
                 )
         slow_print("You find a spot to rest for a bit.\nYou feel rested.")
 
-    def exploring_menu(self):
+    def exploring_menu(self) -> ExploreResult:
         self.room_description()
         while True:
             for index, option in enumerate(MENU_OPTIONS, start=1):
@@ -125,13 +132,13 @@ class Environment:
             else:
                 slow_print("Wrong number")
 
-    def start_encounter(self):
+    def start_encounter(self) -> FightResult:
         select_enemy = random_enemy_select(self.enemies_data)
         enemy_group = build_enemies(select_enemy, self.registry)
         fight_start = Fight(self.player_group, enemy_group)
         return fight_start.fight_loop()
 
-    def roll_encounter_rooms(self):
+    def roll_encounter_rooms(self) -> None:
         for room_key, room_data in self.rooms.items():
             chance = room_data.get("encounter_chance", 0)
             if roll_chance(chance):

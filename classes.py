@@ -4,7 +4,7 @@ import random
 
 
 class Entity:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict) -> None:
         self.entity_id: int = 0
         self.name: str = data.get("name", "Unbekannt")
         self.base_health: int = data.get("base_health", 0)
@@ -28,7 +28,7 @@ class Entity:
         self.base_stats: dict = {}
         self.weapon: Weapon | None = None
 
-    def tick_effects(self):
+    def tick_effects(self) -> list[tuple[str, int]]:
         effect_events = []
         for effect in self.entity_effects:
             if effect.effect_type != "tick":
@@ -39,7 +39,7 @@ class Entity:
         self.entity_effects = [e for e in self.entity_effects if e.effects_duration > 0]
         return effect_events
 
-    def expire_modifiers(self):
+    def expire_modifiers(self) -> list[str]:
         expired = []
         for effect in self.entity_effects:
             if effect.effect_type != "stat_modifier":
@@ -50,45 +50,45 @@ class Entity:
         self.entity_effects = [e for e in self.entity_effects if e.effects_duration > 0]
         return expired
 
-    def resource_generation(self, resource_value):
+    def resource_generation(self, resource_value: int) -> None:
         if self.resource_type == "rage":
             self.current_resource = min(
                 self.max_resource, self.current_resource + resource_value
             )
 
-    def mana_regeneration(self, resource_value):
+    def mana_regeneration(self, resource_value: int) -> None:
         if self.resource_type == "mana":
             self.current_resource = min(
                 self.max_resource, self.current_resource + resource_value
             )
 
-    def enough_resource(self, resource_cost):
+    def enough_resource(self, resource_cost: int) -> bool:
         return self.current_resource >= resource_cost
 
-    def resource_spending(self, resource_cost):
+    def resource_spending(self, resource_cost: int) -> None:
         self.current_resource = self.current_resource - resource_cost
 
-    def is_alive(self):
+    def is_alive(self) -> bool:
         return self.current_health > 0
 
-    def resource_reset(self):
+    def resource_reset(self) -> None:
         if self.resource_type == "rage":
             self.current_resource = 0
 
-    def find_effect(self, effect_id) -> Effects | None:
+    def find_effect(self, effect_id: int) -> Effects | None:
         for effect in self.entity_effects:
             if effect.effect_id == effect_id:
                 return effect
         return None
 
-    def stat_modifier_sum(self, stat):
+    def stat_modifier_sum(self, stat: str) -> int:
         result = 0
         for effect in self.entity_effects:
             if effect.effect_type == "stat_modifier" and effect.stat == stat:
                 result += effect.min_value
         return result
 
-    def get_stat(self, stat):
+    def get_stat(self, stat: str) -> int:
         return self.base_stats.get(stat, 0)
 
     def __repr__(self) -> str:
@@ -100,7 +100,7 @@ class Entity:
 
 
 class Item:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict) -> None:
         self.item_id: int = data.get("item_id", 0)
         self.name: str = data.get("name", "unbekannt")
         self.min_damage: int = data.get("min_damage", 0)
@@ -108,7 +108,7 @@ class Item:
         self.min_heal: int = data.get("min_heal", 0)
         self.max_heal: int = data.get("max_heal", 0)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return (
             f"Item ({self.name} | min damage: {self.min_damage}"
             f" | max damage:{self.max_damage} | min heal:{self.min_heal}"
@@ -117,12 +117,15 @@ class Item:
 
 
 class DamageScaling:
-    def scaling_bonus(self, entity):
+    scaling_stat: str
+    scaling_factor: int
+
+    def scaling_bonus(self, entity: Entity) -> float:
         return entity.get_stat(self.scaling_stat) * self.scaling_factor / 100
 
 
 class Weapon(DamageScaling):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict) -> None:
         self.weapon_id: int = data.get("weapon_id", 0)
         self.name: str = data.get("name", "unbekannt")
         self.min_damage: int = data.get("min_damage", 0)
@@ -133,7 +136,7 @@ class Weapon(DamageScaling):
         self.scaling_factor: int = data["scaling_factor"]
         self.damage_type: str | None = data.get("damage_type")
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return (
             f"Weapon ({self.name} | min damage:{self.min_damage}"
             f" | max damage:{self.max_damage} | crit chance:{self.crit_chance}"
@@ -142,17 +145,17 @@ class Weapon(DamageScaling):
 
 
 class Armor:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict) -> None:
         self.armor_id: int = data.get("armor_id", 0)
         self.name: str = data.get("name", "unbekannt")
         self.defense: int = data.get("defense", 0)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Armor ({self.name} | Defense:{self.defense})"
 
 
 class Effects:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict) -> None:
         self.effect_id: int = data.get("effect_id", 0)
         self.name: str = data.get("name", "unbekannt")
         self.min_value: int = data["min_value"]
@@ -162,12 +165,12 @@ class Effects:
         self.effect_type: str = data["effect_type"]
         self.stat: str = data["stat"]
 
-    def effects_apply(self, target):
+    def effects_apply(self, target: Entity) -> int:
         effects_dmg: int = random.randint(self.min_value, self.max_value)
         target.current_health = max(0, target.current_health - effects_dmg)
         return effects_dmg
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return (
             f"Effect ({self.name} | min damage:{self.min_value}"
             f" | max damage:{self.max_value} | effect chance:{self.effect_chance})"
@@ -175,7 +178,7 @@ class Effects:
 
 
 class Skill(DamageScaling):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict) -> None:
         self.skill_id: int = data.get("skill_id", 0)
         self.name: str = data.get("name", "unbekannt")
         self.min_damage: int = data.get("min_damage", 0)
@@ -187,13 +190,13 @@ class Skill(DamageScaling):
         self.scaling_factor: int = data["scaling_factor"]
         self.damage_type: str | None = data.get("damage_type")
 
-    def create_effects(self):
+    def create_effects(self) -> list[Effects]:
         effects = []
         for row in self.effect_data:
             effects.append(Effects(row))
         return effects
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return (
             f"Skill ({self.name} | min damage:{self.min_damage}"
             f" | max damage:{self.max_damage} | resource cost:{self.resource_cost})"
@@ -201,7 +204,7 @@ class Skill(DamageScaling):
 
 
 class Spell(DamageScaling):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict) -> None:
         self.spell_id: int = data.get("spell_id", 0)
         self.name: str = data.get("name", "unbekannt")
         self.min_damage: int = data.get("min_damage", 0)
@@ -213,13 +216,13 @@ class Spell(DamageScaling):
         self.scaling_factor: int = data["scaling_factor"]
         self.damage_type: str | None = data.get("damage_type")
 
-    def create_effects(self):
+    def create_effects(self) -> list[Effects]:
         effects = []
         for row in self.effect_data:
             effects.append(Effects(row))
         return effects
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return (
             f"Spell ({self.name} | min damage:{self.min_damage}"
             f" | max damage:{self.max_damage} | resource cost:{self.resource_cost})"

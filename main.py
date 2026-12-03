@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from database import disconnect, connect
+from database import connect, disconnect
 from environment import Environment, ExploreResult
 from loader import choose_player_class, load_all
 from print_style import slow_print
