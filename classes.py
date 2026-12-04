@@ -21,9 +21,9 @@ class Entity:
         self.current_crit_chance: int = self.base_crit_chance
         self.base_hit_chance: int = data.get("base_hit_chance", 97)
         self.current_hit_chance: int = self.base_hit_chance
-        self.entity_effects: list = []
-        self.entity_spells: list = []
-        self.entity_skills: list = []
+        self.entity_effects: list[Effects] = []
+        self.entity_spells: list[Spell] = []
+        self.entity_skills: list[Skill] = []
         self.death_reported: bool = False
         self.base_stats: dict = {}
         self.weapon: Weapon | None = None

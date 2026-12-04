@@ -4,7 +4,7 @@ import time
 
 
 # Textanimation für Print
-def slow_print(text, delay=0.01):
+def slow_print(text: str, delay: float = 0.03) -> None:
     for char in text:
         print(char, end="", flush=True)
         time.sleep(delay)
@@ -12,7 +12,7 @@ def slow_print(text, delay=0.01):
 
 
 # Textanimation für Input
-def slow_input(text, delay=0.01):
+def slow_input(text: str, delay: float = 0.03) -> str:
     for char in text:
         print(char, end="", flush=True)
         time.sleep(delay)
