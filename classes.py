@@ -21,33 +21,33 @@ class Entity:
         self.current_crit_chance: int = self.base_crit_chance
         self.base_hit_chance: int = data.get("base_hit_chance", 97)
         self.current_hit_chance: int = self.base_hit_chance
-        self.entity_effects: list[Effects] = []
-        self.entity_spells: list[Spell] = []
-        self.entity_skills: list[Skill] = []
+        self._effects: list[Effect] = []
+        self._spells: list[Spell] = []
+        self._skills: list[Skill] = []
         self.death_reported: bool = False
         self.base_stats: dict = {}
         self.weapon: Weapon | None = None
 
     def tick_effects(self) -> list[tuple[str, int]]:
         effect_events = []
-        for effect in self.entity_effects:
+        for effect in self._effects:
             if effect.effect_type != "tick":
                 continue
             tick_damage = effect.effects_apply(self)
             effect_events.append((effect.name, tick_damage))
             effect.effects_duration -= 1
-        self.entity_effects = [e for e in self.entity_effects if e.effects_duration > 0]
+        self._effects = [e for e in self._effects if e.effects_duration > 0]
         return effect_events
 
     def expire_modifiers(self) -> list[str]:
         expired = []
-        for effect in self.entity_effects:
+        for effect in self._effects:
             if effect.effect_type != "stat_modifier":
                 continue
             effect.effects_duration -= 1
             if effect.effects_duration <= 0:
                 expired.append(effect.name)
-        self.entity_effects = [e for e in self.entity_effects if e.effects_duration > 0]
+        self._effects = [e for e in self._effects if e.effects_duration > 0]
         return expired
 
     def resource_generation(self, resource_value: int) -> None:
@@ -75,15 +75,15 @@ class Entity:
         if self.resource_type == "rage":
             self.current_resource = 0
 
-    def find_effect(self, effect_id: int) -> Effects | None:
-        for effect in self.entity_effects:
+    def find_effect(self, effect_id: int) -> Effect | None:
+        for effect in self._effects:
             if effect.effect_id == effect_id:
                 return effect
         return None
 
     def stat_modifier_sum(self, stat: str) -> int:
         result = 0
-        for effect in self.entity_effects:
+        for effect in self._effects:
             if effect.effect_type == "stat_modifier" and effect.stat == stat:
                 result += effect.min_value
         return result
@@ -154,7 +154,7 @@ class Armor:
         return f"Armor ({self.name} | Defense:{self.defense})"
 
 
-class Effects:
+class Effect:
     def __init__(self, data: dict) -> None:
         self.effect_id: int = data.get("effect_id", 0)
         self.name: str = data.get("name", "unbekannt")
@@ -190,10 +190,10 @@ class Skill(DamageScaling):
         self.scaling_factor: int = data["scaling_factor"]
         self.damage_type: str | None = data.get("damage_type")
 
-    def create_effects(self) -> list[Effects]:
+    def create_effects(self) -> list[Effect]:
         effects = []
         for row in self.effect_data:
-            effects.append(Effects(row))
+            effects.append(Effect(row))
         return effects
 
     def __repr__(self) -> str:
@@ -216,10 +216,10 @@ class Spell(DamageScaling):
         self.scaling_factor: int = data["scaling_factor"]
         self.damage_type: str | None = data.get("damage_type")
 
-    def create_effects(self) -> list[Effects]:
+    def create_effects(self) -> list[Effect]:
         effects = []
         for row in self.effect_data:
-            effects.append(Effects(row))
+            effects.append(Effect(row))
         return effects
 
     def __repr__(self) -> str:

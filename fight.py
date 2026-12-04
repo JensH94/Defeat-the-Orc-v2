@@ -121,16 +121,16 @@ class Fight:
     def handle_death(self, entity: Entity) -> None:
         self.announce_death(entity)
         entity.death_reported = True
-        entity.entity_effects.clear()
+        entity._effects.clear()
 
     def choose_action(self, entity: Entity) -> Action:
 
         choices = []
         choices.append(Action.ATTACK)
 
-        if entity.entity_skills:
+        if entity._skills:
             choices.append(Action.SKILLS)
-        if entity.entity_spells:
+        if entity._spells:
             choices.append(Action.SPELLS)
         choices.append(Action.RUN)
         choices.append(Action.STATUS)
@@ -252,9 +252,9 @@ class Fight:
                     step = "ability"
             elif step == "ability":
                 if action == Action.SKILLS:
-                    ability_list = entity.entity_skills
+                    ability_list = entity._skills
                 elif action == Action.SPELLS:
-                    ability_list = entity.entity_spells
+                    ability_list = entity._spells
                 ability = self.choose_ability(ability_list, entity)
                 if ability is None:
                     step = "action"
@@ -277,12 +277,12 @@ class Fight:
 
     def enemy_turn(self, entity: Entity) -> TurnChoice:
         candidates: list[tuple[Action, Skill | Spell | None]] = [(Action.ATTACK, None)]
-        if entity.entity_skills:
-            for skill in entity.entity_skills:
+        if entity._skills:
+            for skill in entity._skills:
                 candidates.append((Action.SKILLS, skill))
 
-        if entity.entity_spells:
-            for spell in entity.entity_spells:
+        if entity._spells:
+            for spell in entity._spells:
                 candidates.append((Action.SPELLS, spell))
 
         action, ability = random.choice(candidates)
@@ -413,7 +413,7 @@ class Fight:
                                 same_effect.effects_duration = effect.effects_duration
                                 slow_print(f"{effect.name} refreshed")
                             else:
-                                turn.target.entity_effects.append(effect)
+                                turn.target._effects.append(effect)
                                 slow_print(
                                     f"{turn.target.name} is now affected by"
                                     f" {effect.name}"

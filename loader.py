@@ -58,10 +58,10 @@ def build_classes(classes_data: list[dict], registry: Registry) -> list[Entity]:
         entity.weapon = Weapon(weapon_data)
         skill_rows = class_skills_map.get(entity.entity_id, [])
         skills_data = [skills_by_id[row["skill_id"]] for row in skill_rows]
-        entity.entity_skills = build_skills(skills_data, registry)
+        entity._skills = build_skills(skills_data, registry)
         spell_rows = class_spells_map.get(entity.entity_id, [])
         spells_data = [spells_by_id[row["spell_id"]] for row in spell_rows]
-        entity.entity_spells = build_spells(spells_data, registry)
+        entity._spells = build_spells(spells_data, registry)
         character_classes.append(entity)
     return character_classes
 
@@ -75,7 +75,7 @@ def build_enemies(enemies_data: list[dict], registry: Registry) -> list[Entity]:
         entity.entity_id = enemy_row["enemy_id"]
         junction_rows = enemy_skills_map.get(entity.entity_id, [])
         skills_data = [skills_by_id[row["skill_id"]] for row in junction_rows]
-        entity.entity_skills = build_skills(skills_data, registry)
+        entity._skills = build_skills(skills_data, registry)
         entity.base_stats = {
             "armor": enemy_row["armor"],
             "magic_resistance": enemy_row["magic_resistance"],

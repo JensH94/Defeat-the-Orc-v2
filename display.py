@@ -17,7 +17,7 @@ def show_status(
                 f"Resource:{entity.current_resource}/{entity.max_resource}/"
                 f"{entity.resource_type.capitalize()}"
             )
-        for effect in entity.entity_effects:
+        for effect in entity._effects:
             slow_print(
                 f"Effect:{effect.name} | Duration:{effect.effects_duration} rounds"
             )
