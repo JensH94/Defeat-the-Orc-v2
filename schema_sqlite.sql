@@ -51,34 +51,34 @@ CREATE TABLE enemies (
 CREATE TABLE items (
     item_id    INTEGER PRIMARY KEY,
     name       TEXT,
-    min_damage INTEGER,
-    max_damage INTEGER,
-    min_heal   INTEGER,
-    max_heal   INTEGER
+    min_value INTEGER,
+    max_value INTEGER
 );
 
 CREATE TABLE skills (
     skill_id      INTEGER PRIMARY KEY,
     name          TEXT,
-    min_damage    INTEGER,
-    max_damage    INTEGER,
+    min_value    INTEGER,
+    max_value    INTEGER,
     resource_cost INTEGER,
     target_type TEXT NOT NULL CHECK (target_type IN ('self', 'hostile')),
     scaling_stat TEXT NOT NULL CHECK (scaling_stat IN ('strength', 'intelligence')),
     scaling_factor INTEGER NOT NULL CHECK (scaling_factor >= 0),
-    damage_type TEXT CHECK (damage_type IN ('physical', 'magical'))
+    damage_type TEXT CHECK (damage_type IN ('physical', 'magical')),
+    skill_type TEXT CHECK (skill_type IN ('damage', 'heal', 'status'))
 );
 
 CREATE TABLE spells (
     spell_id      INTEGER PRIMARY KEY,
     name          TEXT,
-    min_damage    INTEGER,
-    max_damage    INTEGER,
+    min_value    INTEGER,
+    max_value    INTEGER,
     resource_cost INTEGER,
     target_type TEXT NOT NULL CHECK (target_type IN ('self', 'hostile')),
     scaling_stat TEXT NOT NULL CHECK (scaling_stat IN ('strength', 'intelligence')),
     scaling_factor INTEGER NOT NULL CHECK (scaling_factor >= 0),
-    damage_type TEXT CHECK (damage_type IN ('physical', 'magical'))
+    damage_type TEXT CHECK (damage_type IN ('physical', 'magical')),
+    spell_type TEXT CHECK (spell_type IN ('damage', 'heal', 'status'))
 );
 
 CREATE TABLE weapons (
@@ -164,20 +164,20 @@ INSERT INTO enemies (enemy_id, name, base_health, base_mana, base_initiative, ar
 (2, 'Slime', 15, 0, 10, 22, 5),
 (3, 'Boar', 20, 0, 12, 12, 12);
 
-INSERT INTO items (item_id, name, min_damage, max_damage, min_heal, max_heal) VALUES
-(1, 'Small Bomb', 2, 6, 0, 0),
-(2, 'Small Health Potion', 0, 0, 2, 6);
+INSERT INTO items (item_id, name, min_value, max_value) VALUES
+(1, 'Small Bomb', 2, 6),
+(2, 'Small Health Potion', 2, 6);
 
-INSERT INTO skills (skill_id, name, min_damage, max_damage, resource_cost, target_type, scaling_stat, scaling_factor, damage_type) VALUES
-(1, 'Wounding Strike', 2, 6, 10, 'hostile', 'strength', 100, 'physical'),
-(2, 'Raging Roar', 0, 0, 15, 'self', 'strength', 0, NULL),
-(3, 'Slime Ball', 2, 6, 0, 'hostile', 'strength', 0, 'physical'),
-(4, 'Bite', 3, 6, 0, 'hostile','strength', 0, 'physical'),
-(5, 'Mud Bath', 2, 5, 0, 'self', 'strength', 0, NULL);
+INSERT INTO skills (skill_id, name, min_value, max_value, resource_cost, target_type, scaling_stat, scaling_factor, damage_type, skill_type) VALUES
+(1, 'Wounding Strike', 2, 6, 10, 'hostile', 'strength', 100, 'physical', 'damage'),
+(2, 'Raging Roar', 0, 0, 15, 'self', 'strength', 0, NULL, 'status'),
+(3, 'Slime Ball', 2, 6, 0, 'hostile', 'strength', 0, 'physical', 'damage'),
+(4, 'Bite', 3, 6, 0, 'hostile','strength', 0, 'physical', 'damage'),
+(5, 'Mud Bath', 2, 5, 0, 'self', 'strength', 0, NULL, 'status');
 
-INSERT INTO spells (spell_id, name, min_damage, max_damage, resource_cost, target_type, scaling_stat, scaling_factor, damage_type) VALUES
-(1, 'Fireball', 3, 9, 12, 'hostile', 'intelligence', 100, 'magical'),
-(2, 'Mage Armor', 0, 0, 10, 'self', 'intelligence', 0, NULL);
+INSERT INTO spells (spell_id, name, min_value, max_value, resource_cost, target_type, scaling_stat, scaling_factor, damage_type, spell_type) VALUES
+(1, 'Fireball', 3, 9, 12, 'hostile', 'intelligence', 100, 'magical', 'damage'),
+(2, 'Mage Armor', 0, 0, 10, 'self', 'intelligence', 0, NULL, 'status');
 
 INSERT INTO class_skills (class_id, skill_id) VALUES
 (2, 1),
@@ -201,4 +201,4 @@ INSERT INTO spell_effects (spell_id, effect_id, effect_chance) VALUES
 INSERT INTO enemy_skills (enemy_id, skill_id) VALUES
 (1, 4),
 (2, 3),
-(3, 7);
+(3, 5);

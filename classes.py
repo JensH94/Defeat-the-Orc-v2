@@ -188,14 +188,15 @@ class Skill(DamageScaling):
     def __init__(self, data: dict) -> None:
         self.skill_id: int = data.get("skill_id", 0)
         self.name: str = data.get("name", "unbekannt")
-        self.min_damage: int = data.get("min_damage", 0)
-        self.max_damage: int = data.get("max_damage", 0)
+        self.min_value: int = data.get("min_value", 0)
+        self.max_value: int = data.get("max_value", 0)
         self.resource_cost: int = data.get("resource_cost", 0)
         self.effect_data: list[dict] = []
         self.target_type: str = data["target_type"]
         self.scaling_stat: str = data["scaling_stat"]
         self.scaling_factor: int = data["scaling_factor"]
         self.damage_type: str | None = data.get("damage_type")
+        self.skill_type: str = data.get["skill_type"]
 
     def create_effects(self) -> list[Effect]:
         effects = []
@@ -205,8 +206,8 @@ class Skill(DamageScaling):
 
     def __repr__(self) -> str:
         return (
-            f"Skill ({self.name} | min damage:{self.min_damage}"
-            f" | max damage:{self.max_damage} | resource cost:{self.resource_cost})"
+            f"Skill ({self.name} | min damage:{self.min_value}"
+            f" | max damage:{self.max_value} | resource cost:{self.resource_cost})"
         )
 
 
@@ -214,14 +215,15 @@ class Spell(DamageScaling):
     def __init__(self, data: dict) -> None:
         self.spell_id: int = data.get("spell_id", 0)
         self.name: str = data.get("name", "unbekannt")
-        self.min_damage: int = data.get("min_damage", 0)
-        self.max_damage: int = data.get("max_damage", 0)
+        self.min_value: int = data.get("min_value", 0)
+        self.max_value: int = data.get("max_value", 0)
         self.resource_cost: int = data.get("resource_cost", 0)
         self.effect_data: list[dict] = []
         self.target_type: str = data["target_type"]
         self.scaling_stat: str = data["scaling_stat"]
         self.scaling_factor: int = data["scaling_factor"]
         self.damage_type: str | None = data.get("damage_type")
+        self.spell_type: str = data.get["spell_type"]
 
     def create_effects(self) -> list[Effect]:
         effects = []

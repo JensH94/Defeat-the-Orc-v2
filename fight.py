@@ -311,7 +311,7 @@ class Fight:
         )
 
     def ability_damage(self, entity: Entity, ability: Spell | Skill) -> float:
-        base = self.dmg_calculation(ability.min_damage, ability.max_damage)
+        base = self.dmg_calculation(ability.min_value, ability.max_value)
         bonus = ability.scaling_bonus(entity)
         return base + bonus
 
