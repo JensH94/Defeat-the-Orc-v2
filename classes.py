@@ -196,7 +196,7 @@ class Skill(DamageScaling):
         self.scaling_stat: str = data["scaling_stat"]
         self.scaling_factor: int = data["scaling_factor"]
         self.damage_type: str | None = data.get("damage_type")
-        self.skill_type: str = data.get["skill_type"]
+        self.ability_type: str = data["skill_type"]
 
     def create_effects(self) -> list[Effect]:
         effects = []
@@ -223,7 +223,7 @@ class Spell(DamageScaling):
         self.scaling_stat: str = data["scaling_stat"]
         self.scaling_factor: int = data["scaling_factor"]
         self.damage_type: str | None = data.get("damage_type")
-        self.spell_type: str = data.get["spell_type"]
+        self.ability_type: str = data["spell_type"]
 
     def create_effects(self) -> list[Effect]:
         effects = []
@@ -233,6 +233,6 @@ class Spell(DamageScaling):
 
     def __repr__(self) -> str:
         return (
-            f"Spell ({self.name} | min damage:{self.min_damage}"
-            f" | max damage:{self.max_damage} | resource cost:{self.resource_cost})"
+            f"Spell ({self.name} | min damage:{self.min_value}"
+            f" | max damage:{self.max_value} | resource cost:{self.resource_cost})"
         )

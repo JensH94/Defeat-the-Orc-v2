@@ -28,3 +28,7 @@ def show_effect_tick(entity_name: str, amount: int, effect_name: str) -> None:
         slow_print(f"{entity_name} takes {abs(amount)} damage from {effect_name}")
     else:
         slow_print(f"{entity_name} is healed for {amount} from {effect_name}")
+
+
+def show_heal(target_name: str, amount: int) -> None:
+    slow_print(f"{target_name} is healed for {amount}")

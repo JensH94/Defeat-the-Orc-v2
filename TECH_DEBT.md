@@ -44,6 +44,7 @@ Tech-Debt:
 - try/int(input)/range-check → Helper-Funktion
 - Prints "Verbindung hergestellt/getrennt" aus dem Spielerterminal
 - base*health/base_initiative/base_resource tragen in der DB base*-Präfix, neue Stat-Spalten (strength/intelligence/armor/magic*res) nicht. DB kennt nur Grundwerte, base* ist dort überflüssig. Bei nächstem Schema-Rename angleichen (base\_ aus DB-Spalten raus).
+- magic strings 'damage'/'heal'/'status' (ability_type/mode) → SkillType-Enum, DB-String→Enum beim Laden, wie Action/FightResult. Fällig sobald an >1 Stelle gelesen.
 
 ## Schaden / Struktur:
 

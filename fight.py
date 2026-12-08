@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from classes import Entity, Skill, Spell
-from display import show_effect_tick, show_status
+from display import show_effect_tick, show_heal, show_status
 from print_style import slow_input, slow_print
 
 RAGE_HIT_FACTOR = 0.2
@@ -381,16 +381,19 @@ class Fight:
                     damage_type = (
                         entity.weapon.damage_type if entity.weapon else "physical"
                     )
+                    mode = "damage"
                 else:
                     ability = turn.ability
                     assert ability is not None
                     damage = self.ability_damage(entity, ability)
                     damage_type = ability.damage_type
-                if damage_type is not None:
+                    mode = ability.ability_type
+                if mode == "damage":
                     is_crit = self.roll_crit(entity)
                     outgoing = entity.stat_modifier_sum("outgoing_damage")
                     incoming = turn.target.stat_modifier_sum("incoming_damage")
                     damage = calculate_damage(damage, outgoing, incoming, is_crit)
+                    assert damage_type is not None
                     damage = apply_reduction(damage, turn.target, damage_type)
                     if is_crit:
                         slow_print(f"{entity.name} crits against {turn.target.name}")
@@ -399,6 +402,12 @@ class Fight:
                     slow_print(
                         f"{turn.target.name} takes {damage} damage from {entity.name}"
                     )
+                elif mode == "heal":
+                    amount = self.dmg_calculation(ability.min_value, ability.max_value)
+                    turn.target.change_health(amount)
+                    show_heal(turn.target.name, amount)
+                elif mode == "status":
+                    pass
                 if turn.action == Action.SKILLS or turn.action == Action.SPELLS:
                     assert turn.ability is not None
                     effect_list = turn.ability.create_effects()
