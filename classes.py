@@ -31,10 +31,10 @@ class Entity:
     def tick_effects(self) -> list[tuple[str, int]]:
         effect_events = []
         for effect in self._effects:
-            if effect.effect_type != "tick":
+            if effect.effect_type not in ("damage", "heal"):
                 continue
-            tick_damage = effect.effects_apply(self)
-            effect_events.append((effect.name, tick_damage))
+            tick_amount = effect.effects_apply(self)
+            effect_events.append((effect.name, tick_amount))
             effect.effects_duration -= 1
         self._effects = [e for e in self._effects if e.effects_duration > 0]
         return effect_events
@@ -90,6 +90,11 @@ class Entity:
 
     def get_stat(self, stat: str) -> int:
         return self.base_stats.get(stat, 0)
+
+    def change_health(self, amount: int) -> None:
+        self.current_health = max(
+            0, min(self.base_health, self.current_health + amount)
+        )
 
     def __repr__(self) -> str:
         return (
@@ -166,9 +171,11 @@ class Effect:
         self.stat: str = data["stat"]
 
     def effects_apply(self, target: Entity) -> int:
-        effects_dmg: int = random.randint(self.min_value, self.max_value)
-        target.current_health = max(0, target.current_health - effects_dmg)
-        return effects_dmg
+        amount = random.randint(self.min_value, self.max_value)
+        if self.effect_type == "damage":
+            amount = -amount
+        target.change_health(amount)
+        return amount
 
     def __repr__(self) -> str:
         return (

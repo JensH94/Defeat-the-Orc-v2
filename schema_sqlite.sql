@@ -34,7 +34,7 @@ CREATE TABLE effects (
     min_value INTEGER NOT NULL,
     max_value INTEGER NOT NULL CHECK (max_value >= min_value),
     duration   INTEGER DEFAULT 0,
-    effect_type TEXT NOT NULL CHECK (effect_type IN ('tick', 'stat_modifier')),
+    effect_type TEXT NOT NULL CHECK (effect_type IN ('damage', 'heal', 'stat_modifier')),
     stat TEXT NOT NULL CHECK (stat IN ('health', 'incoming_damage', 'outgoing_damage'))
 );
 
@@ -151,16 +151,18 @@ INSERT INTO classes (class_id, name, base_health, base_initiative, base_resource
 (2, 'Barbarian', 30, 13, 0, 'rage', 100, 10, 3, 8, 3, 1);
 
 INSERT INTO effects (effect_id, name, min_value, max_value, duration, effect_type, stat) VALUES
-(1, 'Fire', 2, 4, 3, 'tick', 'health'),
-(2, 'Bleed', 1, 5, 4, 'tick', 'health'),
+(1, 'Fire', 2, 4, 3, 'damage', 'health'),
+(2, 'Bleed', 1, 5, 4, 'damage', 'health'),
 (3, 'Enraged', 20, 20, 2, 'stat_modifier', 'outgoing_damage' ),
 (4, 'Magic Armor', -20, -20, 3, 'stat_modifier', 'incoming_damage'),
 (5, 'Corrosive', 20, 20, 3, 'stat_modifier', 'incoming_damage'),
-(6, 'Illness', 2, 5, 3, 'tick', 'health');
+(6, 'Illness', 2, 5, 3, 'damage', 'health'),
+(7, 'Mud Covered', 2, 5, 3, 'heal', 'health');
 
 INSERT INTO enemies (enemy_id, name, base_health, base_mana, base_initiative, armor, magic_resistance) VALUES
 (1, 'Rat', 15, 0, 12, 10, 10),
-(2, 'Slime', 15, 0, 10, 22, 5);
+(2, 'Slime', 15, 0, 10, 22, 5),
+(3, 'Boar', 20, 0, 12, 12, 12);
 
 INSERT INTO items (item_id, name, min_damage, max_damage, min_heal, max_heal) VALUES
 (1, 'Small Bomb', 2, 6, 0, 0),
@@ -170,7 +172,8 @@ INSERT INTO skills (skill_id, name, min_damage, max_damage, resource_cost, targe
 (1, 'Wounding Strike', 2, 6, 10, 'hostile', 'strength', 100, 'physical'),
 (2, 'Raging Roar', 0, 0, 15, 'self', 'strength', 0, NULL),
 (3, 'Slime Ball', 2, 6, 0, 'hostile', 'strength', 0, 'physical'),
-(4, 'Bite', 3, 6, 0, 'hostile','strength', 0, 'physical');
+(4, 'Bite', 3, 6, 0, 'hostile','strength', 0, 'physical'),
+(5, 'Mud Bath', 2, 5, 0, 'self', 'strength', 0, NULL);
 
 INSERT INTO spells (spell_id, name, min_damage, max_damage, resource_cost, target_type, scaling_stat, scaling_factor, damage_type) VALUES
 (1, 'Fireball', 3, 9, 12, 'hostile', 'intelligence', 100, 'magical'),
@@ -188,7 +191,8 @@ INSERT INTO skill_effects (skill_id, effect_id, effect_chance) VALUES
 (1, 2, 100),
 (2, 3, 100),
 (3, 5, 20),
-(4, 6, 15);
+(4, 6, 15),
+(5, 7, 100);
 
 INSERT INTO spell_effects (spell_id, effect_id, effect_chance) VALUES
 (1, 1, 30),
@@ -196,4 +200,5 @@ INSERT INTO spell_effects (spell_id, effect_id, effect_chance) VALUES
 
 INSERT INTO enemy_skills (enemy_id, skill_id) VALUES
 (1, 4),
-(2, 3);
+(2, 3),
+(3, 7);

@@ -87,10 +87,7 @@ class Environment:
 
     def rest(self) -> None:
         for player in self.player_group:
-            player.current_health = min(
-                player.base_health,
-                player.current_health + int(player.base_health * REST_HEALTH_FACTOR),
-            )
+            player.change_health(int(player.base_health * REST_HEALTH_FACTOR))
             if player.resource_type == "mana":
                 player.current_resource = min(
                     player.max_resource,

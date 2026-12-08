@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from classes import Entity, Skill, Spell
-from display import show_status
+from display import show_effect_tick, show_status
 from print_style import slow_input, slow_print
 
 RAGE_HIT_FACTOR = 0.2
@@ -318,11 +318,8 @@ class Fight:
     def tick_phase(self) -> None:
         for entity in self.turn_order:
             if entity.is_alive():
-                for effects_name, tick_damage in entity.tick_effects():
-                    slow_print(
-                        f"\n{entity.name} takes {tick_damage} damage from"
-                        f" {effects_name}"
-                    )
+                for effects_name, tick_amount in entity.tick_effects():
+                    show_effect_tick(entity.name, tick_amount, effects_name)
                 entity.resource_generation(int(entity.max_resource * RAGE_TICK_FACTOR))
             if not entity.is_alive() and not entity.death_reported:
                 self.handle_death(entity)
@@ -389,20 +386,19 @@ class Fight:
                     assert ability is not None
                     damage = self.ability_damage(entity, ability)
                     damage_type = ability.damage_type
+                if damage_type is not None:
+                    is_crit = self.roll_crit(entity)
+                    outgoing = entity.stat_modifier_sum("outgoing_damage")
+                    incoming = turn.target.stat_modifier_sum("incoming_damage")
+                    damage = calculate_damage(damage, outgoing, incoming, is_crit)
+                    damage = apply_reduction(damage, turn.target, damage_type)
+                    if is_crit:
+                        slow_print(f"{entity.name} crits against {turn.target.name}")
 
-                is_crit = self.roll_crit(entity)
-                outgoing = entity.stat_modifier_sum("outgoing_damage")
-                incoming = turn.target.stat_modifier_sum("incoming_damage")
-                damage = calculate_damage(damage, outgoing, incoming, is_crit)
-                assert damage_type is not None
-                damage = apply_reduction(damage, turn.target, damage_type)
-                if is_crit:
-                    slow_print(f"{entity.name} crits against {turn.target.name}")
-
-                turn.target.current_health = max(0, turn.target.current_health - damage)
-                slow_print(
-                    f"{turn.target.name} takes {damage} damage from {entity.name}"
-                )
+                    turn.target.change_health(-damage)
+                    slow_print(
+                        f"{turn.target.name} takes {damage} damage from {entity.name}"
+                    )
                 if turn.action == Action.SKILLS or turn.action == Action.SPELLS:
                     assert turn.ability is not None
                     effect_list = turn.ability.create_effects()
