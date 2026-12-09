@@ -338,6 +338,69 @@ class Fight:
             return FightResult.VICTORY
         return FightResult.DEFEAT
 
+    def apply_effects(self, turn: TurnChoice) -> None:
+        if turn.action == Action.SKILLS or turn.action == Action.SPELLS:
+            assert turn.ability is not None
+            effect_list = turn.ability.create_effects()
+            for effect in effect_list:
+                if roll_chance(effect.effect_chance):
+                    same_effect = turn.target.find_effect(effect.effect_id)
+                    if same_effect:
+                        same_effect.effects_duration = effect.effects_duration
+                        slow_print(f"{effect.name} refreshed")
+                    else:
+                        turn.target._effects.append(effect)
+                        slow_print(
+                            f"{turn.target.name} is now affected by {effect.name}"
+                        )
+
+    def resolve_action(self, entity: Entity, turn: TurnChoice) -> None:
+        if turn.action == Action.ATTACK:
+            damage = self.attack_damage(entity)
+            damage_type = entity.weapon.damage_type if entity.weapon else "physical"
+            mode = "damage"
+        else:
+            ability = turn.ability
+            assert ability is not None
+            damage = self.ability_damage(entity, ability)
+            damage_type = ability.damage_type
+            mode = ability.ability_type
+        if mode == "damage":
+            is_crit = self.roll_crit(entity)
+            outgoing = entity.stat_modifier_sum("outgoing_damage")
+            incoming = turn.target.stat_modifier_sum("incoming_damage")
+            damage = calculate_damage(damage, outgoing, incoming, is_crit)
+            assert damage_type is not None
+            damage = apply_reduction(damage, turn.target, damage_type)
+            if is_crit:
+                slow_print(f"{entity.name} crits against {turn.target.name}")
+
+            turn.target.change_health(-damage)
+            slow_print(f"{turn.target.name} takes {damage} damage from {entity.name}")
+        elif mode == "heal":
+            amount = self.dmg_calculation(ability.min_value, ability.max_value)
+            turn.target.change_health(amount)
+            show_heal(turn.target.name, amount)
+        elif mode == "status":
+            pass
+
+    def resolve_turn(self, entity: Entity, turn: TurnChoice) -> None:
+        if turn.action == Action.ATTACK:
+            entity.resource_generation(int(entity.max_resource * RAGE_HIT_FACTOR))
+        if turn.action in (Action.SKILLS, Action.SPELLS):
+            assert turn.ability is not None
+            entity.resource_spending(turn.ability.resource_cost)
+
+        self.announce_action(entity, turn)
+
+        if not self.roll_hit(entity):
+            slow_print(f"{entity.name} misses {turn.target.name}")
+            return
+        self.resolve_action(entity, turn)
+        self.apply_effects(turn)
+        if not turn.target.is_alive() and not turn.target.death_reported:
+            self.handle_death(turn.target)
+
     def fight_loop(self) -> FightResult:
 
         self.announce_fight()
@@ -363,69 +426,8 @@ class Fight:
                         return turn
                 else:
                     turn = self.enemy_turn(entity)
-                if turn.action == Action.ATTACK:
-                    entity.resource_generation(
-                        int(entity.max_resource * RAGE_HIT_FACTOR)
-                    )
-                if turn.action in (Action.SKILLS, Action.SPELLS):
-                    assert turn.ability is not None
-                    entity.resource_spending(turn.ability.resource_cost)
 
-                self.announce_action(entity, turn)
-
-                if not self.roll_hit(entity):
-                    slow_print(f"{entity.name} misses {turn.target.name}")
-                    continue
-                if turn.action == Action.ATTACK:
-                    damage = self.attack_damage(entity)
-                    damage_type = (
-                        entity.weapon.damage_type if entity.weapon else "physical"
-                    )
-                    mode = "damage"
-                else:
-                    ability = turn.ability
-                    assert ability is not None
-                    damage = self.ability_damage(entity, ability)
-                    damage_type = ability.damage_type
-                    mode = ability.ability_type
-                if mode == "damage":
-                    is_crit = self.roll_crit(entity)
-                    outgoing = entity.stat_modifier_sum("outgoing_damage")
-                    incoming = turn.target.stat_modifier_sum("incoming_damage")
-                    damage = calculate_damage(damage, outgoing, incoming, is_crit)
-                    assert damage_type is not None
-                    damage = apply_reduction(damage, turn.target, damage_type)
-                    if is_crit:
-                        slow_print(f"{entity.name} crits against {turn.target.name}")
-
-                    turn.target.change_health(-damage)
-                    slow_print(
-                        f"{turn.target.name} takes {damage} damage from {entity.name}"
-                    )
-                elif mode == "heal":
-                    amount = self.dmg_calculation(ability.min_value, ability.max_value)
-                    turn.target.change_health(amount)
-                    show_heal(turn.target.name, amount)
-                elif mode == "status":
-                    pass
-                if turn.action == Action.SKILLS or turn.action == Action.SPELLS:
-                    assert turn.ability is not None
-                    effect_list = turn.ability.create_effects()
-                    for effect in effect_list:
-                        if roll_chance(effect.effect_chance):
-                            same_effect = turn.target.find_effect(effect.effect_id)
-                            if same_effect:
-                                same_effect.effects_duration = effect.effects_duration
-                                slow_print(f"{effect.name} refreshed")
-                            else:
-                                turn.target._effects.append(effect)
-                                slow_print(
-                                    f"{turn.target.name} is now affected by"
-                                    f" {effect.name}"
-                                )
-
-                if not turn.target.is_alive() and not turn.target.death_reported:
-                    self.handle_death(turn.target)
+                self.resolve_turn(entity, turn)
 
                 if not (
                     self.health_check(self.player_group)
