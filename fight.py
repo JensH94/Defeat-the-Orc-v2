@@ -328,6 +328,10 @@ class Fight:
         for player in self.player_group:
             player.resource_reset()
 
+    def reset_player_effects(self) -> None:
+        for player in self.player_group:
+            player.clear_effects()
+
     def player_mana_regeneration(self) -> None:
         for player in self.player_group:
             regen_factor = roll_range(MANA_REGEN_RANGE)
@@ -423,6 +427,7 @@ class Fight:
                     turn = self.choose_turn(entity)
                     if isinstance(turn, FightResult):
                         self.reset_player_rage()
+                        self.reset_player_effects()
                         return turn
                 else:
                     turn = self.enemy_turn(entity)
@@ -443,4 +448,5 @@ class Fight:
 
         self.reset_player_rage()
         self.player_mana_regeneration()
+        self.reset_player_effects()
         return self.fight_result()

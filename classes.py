@@ -75,6 +75,9 @@ class Entity:
         if self.resource_type == "rage":
             self.current_resource = 0
 
+    def clear_effects(self) -> None:
+        self._effects = []
+
     def find_effect(self, effect_id: int) -> Effect | None:
         for effect in self._effects:
             if effect.effect_id == effect_id:

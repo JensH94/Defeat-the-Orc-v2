@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 from enum import Enum
 
 from classes import Entity
@@ -8,7 +9,8 @@ from fight import Fight, FightResult, roll_chance
 from loader import Registry, build_enemies, random_enemy_select
 from print_style import slow_input, slow_print
 
-ENCOUNTER_CHANCE = 30
+WAIT_ENCOUNTER_CHANCE = 33
+ENVIRONMENT_ENCOUNTER_CHANCE = 33
 MENU_OPTIONS = ["Move on", "Look around", "Wait", "Status", "Rest"]
 REST_HEALTH_FACTOR = 0.40
 REST_MANA_FACTOR = 0.30
@@ -73,7 +75,7 @@ class Environment:
                 slow_print("Wrong number")
 
     def waiting(self) -> FightResult | None:
-        if roll_chance(ENCOUNTER_CHANCE):
+        if roll_chance(WAIT_ENCOUNTER_CHANCE):
             return self.start_encounter()
         slow_print("Some time has passed")
         return None
@@ -136,10 +138,9 @@ class Environment:
         return fight_start.fight_loop()
 
     def roll_encounter_rooms(self) -> None:
-        for room_key, room_data in self.rooms.items():
-            chance = room_data.get("encounter_chance", 0)
-            if roll_chance(chance):
-                self.encounter_rooms.add(room_key)
+        count = round(len(self.rooms) * ENVIRONMENT_ENCOUNTER_CHANCE / 100)
+        fight_rooms = random.sample(list(self.rooms), count)
+        self.encounter_rooms = set(fight_rooms)
 
     def enter_room(self) -> FightResult | None:
         self.room_description()
