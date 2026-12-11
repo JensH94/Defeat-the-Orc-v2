@@ -35,6 +35,7 @@ class Environment:
         self.current_room: str = "room_1"
         self.encounter_rooms: set = set()
         self.registry: Registry = registry
+        self.previous_room: str = self.current_room
         self.roll_encounter_rooms()
 
     def room_description(self) -> None:
@@ -68,6 +69,7 @@ class Environment:
 
                 if room_target == "exit_environment":
                     return ExploreResult.LEFT
+                self.previous_room = self.current_room
                 self.current_room = room_target
                 return self.enter_room()
 
@@ -146,6 +148,9 @@ class Environment:
         self.room_description()
         if self.current_room in self.encounter_rooms:
             result = self.start_encounter()
-            self.encounter_rooms.discard(self.current_room)
+            if result == FightResult.VICTORY:
+                self.encounter_rooms.discard(self.current_room)
+            if result == FightResult.RUN:
+                self.current_room = self.previous_room
             return result
         return None
