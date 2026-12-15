@@ -33,7 +33,7 @@ class Environment:
         self.player_group: list = player_group
         self.enemies_data: list = enemies_data
         self.current_room: str = "room_1"
-        self.encounter_rooms: set = set()
+        self.room_encounters: dict = {}
         self.registry: Registry = registry
         self.previous_room: str = self.current_room
         self.roll_encounter_rooms()
@@ -142,7 +142,9 @@ class Environment:
     def roll_encounter_rooms(self) -> None:
         count = round(len(self.rooms) * ENVIRONMENT_ENCOUNTER_CHANCE / 100)
         fight_rooms = random.sample(list(self.rooms), count)
-        self.encounter_rooms = set(fight_rooms)
+        self.room_encounters = {
+            room: random_enemy_select(self.enemies_data) for room in fight_rooms
+        }
 
     def enter_room(self) -> FightResult | None:
         self.room_description()
