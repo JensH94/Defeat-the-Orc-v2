@@ -397,7 +397,9 @@ class Fight:
 
         self.announce_action(entity, turn)
 
-        if not self.roll_hit(entity):
+        if turn.target in self.resolve_target_group(
+            entity, "hostile"
+        ) and not self.roll_hit(entity):
             slow_print(f"{entity.name} misses {turn.target.name}")
             return
         self.resolve_action(entity, turn)
