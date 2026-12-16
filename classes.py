@@ -17,9 +17,9 @@ class Entity:
         self.current_initiative: int = self.base_initiative
         self.unarmed_min_damage: int = data.get("unarmed_min_damage", 1)
         self.unarmed_max_damage: int = data.get("unarmed_max_damage", 3)
-        self.base_crit_chance: int = data.get("base_crit_chance", 1)
+        self.base_crit_chance: int = data.get("base_crit_chance", 100)
         self.current_crit_chance: int = self.base_crit_chance
-        self.base_hit_chance: int = data.get("base_hit_chance", 97)
+        self.base_hit_chance: int = data.get("base_hit_chance", 95)
         self.current_hit_chance: int = self.base_hit_chance
         self._effects: list[Effect] = []
         self._spells: list[Spell] = []
