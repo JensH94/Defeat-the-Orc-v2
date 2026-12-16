@@ -33,7 +33,7 @@ class Environment:
         self.player_group: list = player_group
         self.enemies_data: list = enemies_data
         self.current_room: str = "room_1"
-        self.room_encounters: dict = {}
+        self.room_encounters: dict[str, list[dict]] = {}
         self.registry: Registry = registry
         self.previous_room: str = self.current_room
         self.roll_encounter_rooms()
@@ -133,10 +133,18 @@ class Environment:
             else:
                 slow_print("Wrong number")
 
-    def start_encounter(self) -> FightResult:
-        select_enemy = random_enemy_select(self.enemies_data)
-        enemy_group = build_enemies(select_enemy, self.registry)
-        fight_start = Fight(self.player_group, enemy_group)
+    def start_encounter(self, selection: list[dict] | None = None) -> FightResult:
+        enemy_group = self.build_encounter(selection)
+        return self.fight_encounter(enemy_group)
+
+    def build_encounter(self, selection: list[dict] | None) -> list[Entity]:
+        if selection is None:
+            selection = random_enemy_select(self.enemies_data)
+        enemy_group = build_enemies(selection, self.registry)
+        return enemy_group
+
+    def fight_encounter(self, entity_group: list[Entity]) -> FightResult:
+        fight_start = Fight(self.player_group, entity_group)
         return fight_start.fight_loop()
 
     def roll_encounter_rooms(self) -> None:
@@ -148,10 +156,11 @@ class Environment:
 
     def enter_room(self) -> FightResult | None:
         self.room_description()
-        if self.current_room in self.encounter_rooms:
-            result = self.start_encounter()
+        if self.current_room in self.room_encounters:
+            selection = self.room_encounters[self.current_room]
+            result = self.start_encounter(selection)
             if result == FightResult.VICTORY:
-                self.encounter_rooms.discard(self.current_room)
+                self.room_encounters.pop(self.current_room)
             if result == FightResult.RUN:
                 self.current_room = self.previous_room
             return result
