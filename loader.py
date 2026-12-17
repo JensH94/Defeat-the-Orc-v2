@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+import sqlite3
 from typing import TypedDict
 
 from classes import Entity, Skill, Spell, Weapon
@@ -26,11 +27,21 @@ class Registry(TypedDict):
     spell_effects_map: Mapping
 
 
+class GameData(TypedDict):
+    classes: list[Entity]
+    enemies_data: list[dict]
+    registry: Registry
+
+
 def build_lookup(rows, key) -> Lookup:
+    """Gruppiert Zeilen nach Key -> {key: [Zeilen]} (1:N). Für Beziehungen mit mehreren
+    Zeilen pro Key (z.B. class_id -> mehrere class_skills)."""
     return {row[key]: row for row in rows}
 
 
 def build_mapping(rows, key_col) -> Mapping:
+    """Indiziert Zeilen nach ihrem Key -> {key: Zeile} (1:1). Löst eine id direkt zu
+    ihrer Datenzeile auf"""
     mapping = {}
     for row in rows:
         mapping.setdefault(row[key_col], []).append(row)
@@ -152,7 +163,7 @@ def choose_player_class(character_classes: list[Entity]) -> list[Entity]:
             )
 
 
-def load_all(connection) -> dict:
+def load_all(connection: sqlite3) -> GameData:
 
     classes_data = get_data(connection, "classes")
     enemies_data = get_data(connection, "enemies")
@@ -192,7 +203,7 @@ def load_all(connection) -> dict:
 
     character_classes: list[Entity] = build_classes(classes_data, registry)
 
-    data_all: dict = {
+    data_all: GameData = {
         "classes": character_classes,
         "enemies_data": enemies_data,
         "registry": registry,
